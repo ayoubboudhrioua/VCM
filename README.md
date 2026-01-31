@@ -2,10 +2,7 @@
 
 **Self-Evolving Multimodal Credit Intelligence for MENA Informal Economy**
 
-## Team Members
-- **Mohamed Kouki** | **Ayoub Boudhrioua** | **Oussema Chihi** | **Aziz Ben Daali**
 
----
 
 ## 📋 Project Overview & Objectives
 
@@ -254,76 +251,110 @@ approval_probability = approved_count / len(results)
 - **Qdrant 1.x** (local or cloud)
 - **Git**
 
-### Installation Steps
+## 📦 Installation Steps
 
-#### **Step 1: Clone Repository**
+### 1️⃣ Clone Repository
 ```bash
-git clone https://github.com/yourusername/Vector-CM.git
-cd Vector-CM
+git clone https://github.com/ayoubachak/vector-cm.git
+cd vector-cm
 ```
 
-#### **Step 2: Setup Backend**
+### 2️⃣ Backend Setup
 ```bash
 cd backend
 
 # Create virtual environment
 python -m venv venv
 
-# Activate it
-# Windows: venv\Scripts\activate
-# macOS/Linux: source venv/bin/activate
+# Activate virtual environment
+# On macOS/Linux:
+source venv/bin/activate
+# On Windows:
+venv\Scripts\activate
 
 # Install dependencies
-pip install -r ../requirements.txt
+pip install -r requirements.txt
 
-# Create .env file
-cat > .env << EOF
-QDRANT_HOST=localhost
-QDRANT_PORT=6333
-QDRANT_API_KEY=your_api_key_here
-GOOGLE_API_KEY=your_google_api_key
-HOST=0.0.0.0
-PORT=8000
-EOF
-
-cd ..
+# Setup environment variables
+# Edit .env and add your Google API key:
+# GOOGLE_API_KEY=your-actual-key-here
 ```
 
-#### **Step 3: Setup Frontend**
+### 3️⃣ Frontend Setup
 ```bash
-cd frontend
+cd ../frontend
+
+# Install dependencies
 npm install
-cd ..
+
+# Setup environment variables
 ```
 
-#### **Step 4: Start Qdrant**
+### 4️⃣ Start Qdrant Database
 ```bash
-# Using Docker
-docker run -p 6333:6333 -p 6334:6334 qdrant/qdrant:latest
-
-# Verify: curl http://localhost:6333/health
+# In a new terminal
+docker run -p 6333:6333 -p 6334:6334 \
+    -v $(pwd)/qdrant_storage:/qdrant/storage:z \
+    qdrant/qdrant
 ```
 
-#### **Step 5: Initialize Vector Collections**
+### 5️⃣ Generate Dataset
 ```bash
-cd backend
-python -c "from services.qdrant_manager import QdrantManager; QdrantManager().create_collections()"
-cd ..
+cd ../data
+python generate_ultimate_dataset.py
 ```
 
-#### **Step 6: Start Backend**
+**Expected output:** 2000 clients + 200 fraud patterns
+
+### 6️⃣ Populate Qdrant
+```bash
+cd ..
+python populate_qdrant.py
+```
+
+**Expected output:** 
+- credit_history_memory: 2000 points
+- fraud_patterns: 200 points
+- temporal_risk_memory: ~5400 points
+
+### 7️⃣ Start Backend
 ```bash
 cd backend
 python main.py
-# 🚀 Uvicorn running on http://localhost:8000
 ```
 
-#### **Step 7: Start Frontend** (new terminal)
+**Should see:** `Uvicorn running on http://0.0.0.0:8000`
+
+### 8️⃣ Start Frontend
 ```bash
+# In new terminal
 cd frontend
 npm run dev
-# ✨ Vite dev server on http://localhost:5173
 ```
+
+**Should see:** `Local: http://localhost:5173`
+
+---
+
+## 🎯 Testing the Application
+
+### Open in Browser
+
+Navigate to: `http://localhost:5173`
+
+### Test Flow
+
+1. **Landing Page** - Choose Client Portal or Admin Dashboard
+2. **Admin Dashboard** - Test search functionality
+3. **Credit Oracle** - Check AI explanations appear
+4. **Fraud Detection** - Upload test data
+5. **Temporal Evolution** - View client journey over time
+
+
+
+TODO: bouton approve/decline
+client portal: enter id -> response
+
 
 ### Verify Installation
 ```bash
